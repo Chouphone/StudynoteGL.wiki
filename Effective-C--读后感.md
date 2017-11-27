@@ -40,3 +40,55 @@
   - 如果我的类有许多的构造函数，member initialization list又过于庞大怎么办？：灵活一点，又不是不能把一部分成员做成赋值。
   - 注意成员之间的初始化依赖（一般来说，这样封装很少见），如果出现了一个成员初始化需要另一个成员先初始化，C++总是按照申明顺序初始化的。
   - 尽量用函数内static替换非函数内static（这个我也不是很懂为啥）。
+
+4.**明白C++会产生哪些默认函数**：
+
+```C++
+class empty { };//你写下的是这个类
+//实际上编译器看来是这样的
+class empty{
+  empty();//default构造函数，在你没有声明任何其它构造函数的时候出现。
+  empty(const empty& rhs){};//copy 构造函数
+  ~empty()//默认析构函数
+  
+  empty& operator=(const Empty& rhs){};//copy assignment 操作符
+  
+};
+```
+
+这些default函数做了啥 ？
+
+- 构造和析构函数：调用base class和non-static成员的构造函数和析构函数。注意：编译器产生的析构函数是non-virtual的，除非bass class声明有virtual的析构函数。
+- copy构造和copy运算：单纯的把non-static的成员进行拷贝。如果non-static成员存在不能copy的（const, reference…），编译器会拒绝产生默认的copy函数。
+
+5.**如果不想使用编译器自动产生的函数，就应该明确拒绝**
+
+​	在第四点中，如果我们不想使用编译器默认产生的函数怎么办？如果你只是想自定义方法的话，那么自己写一个就行了。如果你想对象之间不能copy怎么办？那就把函数写到private，并且不实现它。那么这个类的对象间就不能互相copy了(iostream就是这么做的)。
+
+6.**为多态base class声明virtual析构函数**
+
+​	看下面这个例子：
+
+```C++
+class A{
+  public:
+  A();
+  ~A();//non-virtual的析构函数
+  virtual void work();
+  private:
+  ...
+    ...
+  
+};
+class AA : public A{...};
+
+void main(void){
+  A *p = new AA;
+  ...
+  delete p;//产生局部销毁问题。
+}
+```
+
+​	当base class带有non-static的析构函数的话，且有一个derived class(AA)对象经过base class(A)的指针被删除的时候，只会调用base class的析构函数，derived的成分就不会被消除。造成诡异的局部销毁问题。
+
+​	当然如果一个类不打算作为base class使用，让其带有virtual函数实际上是一个十分愚蠢的行为。带virtual的class往往体积更大（因为要产生虚函数表）。	
