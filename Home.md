@@ -4,3 +4,4 @@ To write down note in study.
 - Network programing(C)
 - [Octave](https://github.com/Chouphone/StudynoteGL/wiki/Ovtave)
 - [C++ effective](https://github.com/Chouphone/StudynoteGL/wiki/Effective-C--读后感)
+- [basic python](https://github.com/Chouphone/StudynoteGL/wiki/python-basic)
